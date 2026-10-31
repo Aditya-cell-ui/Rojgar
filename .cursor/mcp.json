@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "chipp-core": {
+      "type": "http",
+      "url": "https://mcp.chipp.ai/mcp/core"
+    },
+    "chipp-tickets": {
+      "type": "http",
+      "url": "https://mcp.chipp.ai/mcp/tickets"
+    }
+  }
+}
