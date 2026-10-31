@@ -1,11 +1,12 @@
 {
   "mcpServers": {
-    "alchemist": {
+    "chipp-core": {
       "type": "http",
-      "url": "https://build.chipp.ai/alchemist-api/api/mcp",
-      "headers": {
-        "Authorization": "Bearer ${ALCHEMIST_API_KEY}"
-      }
+      "url": "https://mcp.chipp.ai/mcp/core"
+    },
+    "chipp-tickets": {
+      "type": "http",
+      "url": "https://mcp.chipp.ai/mcp/tickets"
     }
   }
 }
