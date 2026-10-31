@@ -34,12 +34,73 @@ export interface RecipeNavItem {
   visibleTo?: (role: string) => boolean;
 }
 
+import { viewStore } from "./stores/view.svelte";
+import Home from "./routes/rojgar/Home.svelte";
+import Welcome from "./routes/rojgar/Welcome.svelte";
+import PostJob from "./routes/rojgar/PostJob.svelte";
+import JobApplicants from "./routes/rojgar/JobApplicants.svelte";
+import Candidate from "./routes/rojgar/Candidate.svelte";
+import FindCandidates from "./routes/rojgar/FindCandidates.svelte";
+import BusinessProfile from "./routes/rojgar/BusinessProfile.svelte";
+import JobDetail from "./routes/rojgar/JobDetail.svelte";
+import CompanyPage from "./routes/rojgar/CompanyPage.svelte";
+import SavedAlerts from "./routes/rojgar/SavedAlerts.svelte";
+import MyApplications from "./routes/rojgar/MyApplications.svelte";
+import MyProfile from "./routes/rojgar/MyProfile.svelte";
+import SalaryInsights from "./routes/rojgar/SalaryInsights.svelte";
+import Messages from "./routes/rojgar/Messages.svelte";
+import Interviews from "./routes/rojgar/Interviews.svelte";
+import Admin from "./routes/rojgar/Admin.svelte";
+
 // Same widening as routes.ts: Svelte 5 component types do not unify
 // under one brand, and svelte-spa-router accepts any component.
 // deno-lint-ignore no-explicit-any
-export const recipeRoutes: Record<string, any> = {};
+export const recipeRoutes: Record<string, any> = {
+  // "/" is the start page for the account type: Hiring home, Find jobs or Admin.
+  "/": Home,
+  "/welcome": Welcome,
+  // Employer
+  "/post-job": PostJob,
+  "/applicants": JobApplicants,
+  "/applicants/:jobId": JobApplicants,
+  "/candidate/:id": Candidate,
+  "/find-candidates": FindCandidates,
+  "/business": BusinessProfile,
+  // Seeker
+  "/job/:id": JobDetail,
+  "/saved": SavedAlerts,
+  "/applications": MyApplications,
+  "/profile": MyProfile,
+  // Shared
+  "/company/:id": CompanyPage,
+  "/salaries": SalaryInsights,
+  "/messages": Messages,
+  "/interviews": Interviews,
+  // Admin
+  "/admin": Admin,
+};
 
-export const recipeNavItems: RecipeNavItem[] = [];
+// Which links each kind of account sees. The API enforces access on every
+// request; this only hides links that do nothing for that account.
+const employer = () => viewStore.isEmployer;
+const seeker = () => viewStore.isSeeker;
+const hirerOrSeeker = () => viewStore.isEmployer || viewStore.isSeeker;
+
+export const recipeNavItems: RecipeNavItem[] = [
+  { path: "/", label: "Hiring home", icon: "home", testId: "home-employer", visibleTo: employer },
+  { path: "/", label: "Find jobs", icon: "search", testId: "home-seeker", visibleTo: seeker },
+  { path: "/", label: "Admin", icon: "shield", testId: "home-admin", visibleTo: () => viewStore.isAdmin },
+  { path: "/post-job", label: "Post a job", icon: "plus", testId: "post-job", visibleTo: employer },
+  { path: "/applicants", label: "Applicants", icon: "people", testId: "applicants", visibleTo: employer },
+  { path: "/find-candidates", label: "Find candidates", icon: "search", testId: "find-candidates", visibleTo: employer },
+  { path: "/saved", label: "Saved & alerts", icon: "bookmark", testId: "saved", visibleTo: seeker },
+  { path: "/applications", label: "My applications", icon: "list", testId: "applications", visibleTo: seeker },
+  { path: "/messages", label: "Messages", icon: "chat", testId: "messages", visibleTo: hirerOrSeeker },
+  { path: "/interviews", label: "Interviews", icon: "cal", testId: "interviews", visibleTo: hirerOrSeeker },
+  { path: "/salaries", label: "Salary insights", icon: "money", testId: "salaries", visibleTo: hirerOrSeeker },
+  { path: "/profile", label: "My profile", icon: "user", testId: "profile", visibleTo: seeker },
+  { path: "/business", label: "Business profile", icon: "building", testId: "business", visibleTo: employer },
+];
 
 /**
  * Route keys from `recipeRoutes` that need no session, written exactly as in

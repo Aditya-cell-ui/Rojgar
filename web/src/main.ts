@@ -2,6 +2,7 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 import "./app.css";
 import "./motion.css";
+import "./rojgar.css";
 import { installBreadcrumbs } from "./lib/observability/breadcrumbs";
 import { applyDesign } from "./design/apply";
 import designJson from "./design/design.json";
@@ -34,6 +35,7 @@ import "./stores/sessionTimeout.svelte";
 import "./stores/billing.svelte";
 import "./stores/toast.svelte";
 import "./stores/theme.svelte";
+import "./stores/view.svelte";
 
 import { initDevPanel } from "./lib/devpanel/init";
 

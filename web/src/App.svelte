@@ -11,6 +11,7 @@
   import ToastContainer from "./components/ToastContainer.svelte";
   import TestModeBanner from "./components/chipp-payments/TestModeBanner.svelte";
   import AppErrorBoundary from "./components/AppErrorBoundary.svelte";
+  import AppTopBar from "./components/rojgar/AppTopBar.svelte";
   import { initRevealOnScroll } from "./lib/reveal-dom";
   import { navigateWithTransition } from "./lib/view-transitions-dom";
 
@@ -106,6 +107,8 @@
     <main class="app-main">
       <!-- Chipp Payments: a banner while payments run in test mode. Renders nothing otherwise. -->
       <TestModeBanner />
+      <!-- Rojgar: the preview switch (sample-data build) and the notifications bell. -->
+      <AppTopBar />
       {#key routerKey}
         <AppErrorBoundary>
           <Router {routes} />

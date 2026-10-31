@@ -1,9 +1,11 @@
 ---
 title: Rojgar
-status: draft
+status: approved
 kind: new-app
 created: 2026-10-31
 prototype: prototype/index.html
+approvedAt: 2026-10-31T09:35:45.910Z
+approvedBy: Aditya Patel
 ---
 
 ## Overview
