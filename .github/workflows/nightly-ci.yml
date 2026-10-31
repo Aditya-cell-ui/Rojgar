@@ -1,0 +1,146 @@
+name: Nightly CI
+
+# Provisioned by Chipp (nightly-ci-provisioning.service.ts). Chipp's agents no
+# longer run type checks or unit tests while they work; this job runs both on
+# the whole project once a night and uploads a "nightly-ci-report" artifact.
+# Chipp reads that artifact with read-only access, and your project agent can
+# summarize it (for example in its Daily Ping). This file holds no secrets.
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-ci
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .dvmrc
+      - name: Type check
+        id: run
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          mkdir -p nightly-logs
+          # `deno task` lists tasks on stderr; NO_COLOR keeps the names greppable.
+          has_task() { NO_COLOR=1 deno task 2>&1 | grep -qE "^- $1$"; }
+          {
+            if has_task check; then deno task check; else deno check main.ts; fi
+            if has_task check:tests; then deno task check:tests; fi
+          } 2>&1 | tee nightly-logs/typecheck.log
+      - name: Record outcome
+        if: always()
+        run: |
+          mkdir -p nightly-logs
+          echo "typecheck:typecheck:${{ steps.run.outcome }}" > nightly-logs/typecheck.step
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-log-typecheck
+          path: nightly-logs/
+          retention-days: 14
+
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+      JWT_SECRET: test-secret-for-ci-only
+      NODE_ENV: test
+      TEST_PARALLEL_ISOLATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .dvmrc
+      - name: Run migrations
+        if: hashFiles('db/migrate.ts') != ''
+        continue-on-error: true
+        run: deno run --allow-net --allow-env --allow-read db/migrate.ts
+      - name: Run tests
+        id: run
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          set -o pipefail
+          mkdir -p nightly-logs
+          has_task() { NO_COLOR=1 deno task 2>&1 | grep -qE "^- $1$"; }
+          if has_task test; then
+            deno task test 2>&1 | tee nightly-logs/tests.log
+          else
+            deno test --no-check --allow-all 2>&1 | tee nightly-logs/tests.log
+          fi
+      - name: Record outcome
+        if: always()
+        run: |
+          mkdir -p nightly-logs
+          echo "tests:tests:${{ steps.run.outcome }}" > nightly-logs/tests.step
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-log-tests
+          path: nightly-logs/
+          retention-days: 14
+
+  report:
+    needs: [typecheck, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version-file: .dvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nightly-log-*
+          path: nightly-logs
+          merge-multiple: true
+      - name: Build the repair report
+        run: |
+          set -euo pipefail
+          args=()
+          for f in nightly-logs/*.log; do
+            [ -e "$f" ] || continue
+            base=$(basename "$f" .log)
+            if [ "$base" = "typecheck" ]; then kind=typecheck; else kind=tests; fi
+            args+=(--log "$kind:$f")
+          done
+          for s in nightly-logs/*.step; do
+            [ -e "$s" ] || continue
+            args+=(--step "$(cat "$s")")
+          done
+          deno run --allow-read --allow-write --allow-env .github/nightly-ci/nightly-ci-report.ts "${args[@]}" \
+            --out-json nightly-ci-report.json --out-md nightly-ci-report.md
+          cat nightly-ci-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-ci-report
+          path: |
+            nightly-ci-report.json
+            nightly-ci-report.md
+          retention-days: 30
