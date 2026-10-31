@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--
+      Placeholder title. brand-loader.js replaces this at runtime
+      with `productName` from /brand.json, or — when brand has no
+      productName configured (common during early dev) — with
+      window.location.host. Either way it never stays "Loading…"
+      forever (a documented foot-gun in older revisions). The
+      placeholder is intentionally generic so a customer pod with
+      a broken brand-loader still doesn't leak platform identity.
+      See src/config/brand.ts in the customer-runtime template for
+      the contract.
+    -->
+    <title>Loading…</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Typography is driven by web/src/design/design.json. At boot
+      web/src/design/apply.ts injects ONE Google Fonts <link> for exactly
+      the heading / body / mono families and weights the design names,
+      so there is no static font link here. Change fonts by editing
+      design.json (or on /#/design), never by adding a <link>.
+
+      `preconnect` cuts ~100-200ms off first-paint webfont latency by
+      warming the TLS handshake before that CSS request lands.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      Brand loader. Reads the app's identity from the platform's
+      brand.json: the tab title, logo <img src> for any element with
+      `data-brand-logo="light|dark"`, the favicon and the gradient. The
+      look lives in web/src/design/design.json. Only an app whose look
+      has not moved into code yet still gets colors, fonts and radius in
+      brand.json, and the loader applies them as before.
+
+      The agent should set window.ALCHEMIST_PROJECT_ID at build time
+      (Vite env var → VITE_ALCHEMIST_PROJECT_ID, baked into a small
+      inline script during build) so the loader knows which project
+      to fetch. Without it, the loader logs a warning and the
+      customer app falls back to template defaults below.
+
+      For local dev pointing at the platform on port 8200:
+      window.ALCHEMIST_PLATFORM_ORIGIN = "http://localhost:8200";
+
+      See alchemist-ai/docs/brand-config.md for the full contract.
+    -->
+    <script>
+      // Bake projectId in via Vite at build (recommended) or fill in
+      // a runtime config endpoint here. The agent will replace these
+      // placeholders during the customer-app build pipeline.
+      window.ALCHEMIST_PROJECT_ID =
+        // @ts-ignore — VITE_* envs land as build-time constants.
+        (typeof __ALCHEMIST_PROJECT_ID__ !== "undefined" ? __ALCHEMIST_PROJECT_ID__ : null);
+    </script>
+    <script src="/brand-loader.js" defer></script>
+    <!--
+      Dark mode: apply a persisted "dark" choice to <html data-theme>
+      SYNCHRONOUSLY, before first paint, so a reload never flashes
+      light then swaps to dark. This is the ONLY place besides
+      web/src/stores/theme.svelte.ts that touches the
+      "alchemist-theme" localStorage key — keep the two in sync.
+
+      Deliberately does NOT read `prefers-color-scheme`: dark mode in
+      this template is a user-chosen theme, not an OS-inferred one.
+      Absent/invalid/missing localStorage all fail safe to light (no
+      data-theme attribute at all == the :root light defaults in
+      app.css). See web/src/lib/theme.ts + docs/design-system-dark-mode.md.
+    -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("alchemist-theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+          }
+        } catch (e) {
+          // localStorage unavailable (privacy mode / disabled) — stays
+          // light, the safe default.
+        }
+      })();
+    </script>
+    <style>
+      /*
+       * Template-level fallbacks for the first paint, before
+       * web/src/design/apply.ts installs the design.json tokens.
+       */
+      :root {
+        --brand-primary: #5e6ad2;
+        --brand-accent: #f59e0b;
+        --brand-neutral: #fafafa;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- Overlay root: portal target for modals/dialogs/toasts. A body-level
+         sibling of #app so `position: fixed` overlays resolve against the
+         viewport, never clipped by an ancestor transform/overflow inside the
+         app shell. See web/src/lib/portal.ts + components/Modal.svelte. -->
+    <div id="overlay-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
