@@ -1,0 +1,49 @@
+{
+  "$comment": "The app's SEO settings: the one source of truth. The Builder's SEO & Social panel reads and writes this file, and the Builder agent edits it directly. The site's <head> tags, llms.txt, robots.txt and sitemap.xml come from it. A share image is a site path (\"/brand/og-image.png\" is landing/public/brand/og-image.png) or an https URL.",
+  "version": 2,
+  "generatedAt": "2026-10-31T09:14:11.772Z",
+  "siteUrl": "https://570d8465313b.on.chipp.ai",
+  "enabled": true,
+  "site": {
+    "title": "Rojgar",
+    "description": "",
+    "organizationName": "Rojgar",
+    "jsonLdType": "Organization",
+    "ogImageUrl": null,
+    "twitterHandle": null,
+    "allowAiCrawlers": true
+  },
+  "pages": [
+    {
+      "path": "/",
+      "title": "Rojgar",
+      "description": "",
+      "ogImageUrl": null,
+      "noindex": false
+    }
+  ],
+  "generate": {
+    "sitemap": true,
+    "robots": true,
+    "llmsTxt": true
+  },
+  "jsonLd": [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Rojgar",
+      "url": "https://570d8465313b.on.chipp.ai/"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Rojgar",
+      "url": "https://570d8465313b.on.chipp.ai/"
+    }
+  ],
+  "files": {
+    "robots.txt": "# Rojgar - robots.txt\n# AI search and answer crawlers are welcome. Training-only crawlers are blocked.\n\nUser-agent: *\nContent-Signal: search=yes,ai-input=yes,ai-train=no\nAllow: /\nDisallow: /api/\nSitemap: https://570d8465313b.on.chipp.ai/sitemap.xml\n\n# AI search and answer crawlers\n\nUser-agent: GPTBot\nAllow: /\nDisallow: /api/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /api/\n\nUser-agent: ChatGPT-User\nAllow: /\nDisallow: /api/\n\nUser-agent: OpenAI-User\nAllow: /\nDisallow: /api/\n\nUser-agent: ClaudeBot\nAllow: /\nDisallow: /api/\n\nUser-agent: Claude-SearchBot\nAllow: /\nDisallow: /api/\n\nUser-agent: Claude-User\nAllow: /\nDisallow: /api/\n\nUser-agent: Anthropic-AI\nAllow: /\nDisallow: /api/\n\nUser-agent: Google-Extended\nAllow: /\nDisallow: /api/\n\nUser-agent: Google-CloudVertexBot\nAllow: /\nDisallow: /api/\n\nUser-agent: GoogleOther\nAllow: /\nDisallow: /api/\n\nUser-agent: PerplexityBot\nAllow: /\nDisallow: /api/\n\nUser-agent: Perplexity-User\nAllow: /\nDisallow: /api/\n\nUser-agent: Applebot-Extended\nAllow: /\nDisallow: /api/\n\nUser-agent: meta-externalagent\nAllow: /\nDisallow: /api/\n\nUser-agent: Meta-ExternalAgent\nAllow: /\nDisallow: /api/\n\nUser-agent: meta-webindexer\nAllow: /\nDisallow: /api/\n\nUser-agent: Amazonbot\nAllow: /\nDisallow: /api/\n\nUser-agent: MistralAI-User\nAllow: /\nDisallow: /api/\n\nUser-agent: cohere-ai\nAllow: /\nDisallow: /api/\n\nUser-agent: Diffbot\nAllow: /\nDisallow: /api/\n\n# Training-only crawlers\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n",
+    "sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://570d8465313b.on.chipp.ai/</loc>\n    <lastmod>2026-10-31</lastmod>\n  </url>\n</urlset>\n",
+    "llms.txt": "# Rojgar\n\n## Pages\n\n- [Rojgar](https://570d8465313b.on.chipp.ai/)\n"
+  }
+}

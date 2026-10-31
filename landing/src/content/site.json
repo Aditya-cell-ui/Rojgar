@@ -1,89 +1,53 @@
 {
-  "name": "Your product",
-  "url": "",
-  "description": "Your product is a web app that helps a team do one job well. This page says what it is, who it is for, and what it does.",
-  "hero": {
-    "eyebrow": "For teams that run one job every week",
-    "headline": "Keep the whole job in one place",
-    "subhead": "Your product is a web app that helps a team do one job well. It keeps the work in one place, shows what is left to do, and records what changed."
-  },
+  "name": "Rojgar",
+  "url": "https://570d8465313b.on.chipp.ai",
+  "description": "Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work.",
   "definition": {
-    "what": "Your product is a web app that helps a team do one job well.",
-    "who": "It is for teams that do this job every week and want one place to do it.",
-    "does": "It keeps the work in one place, shows what is left to do, and records what changed."
+    "what": "Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work.",
+    "who": "It is for anyone who needs what Rojgar does.",
+    "does": "Rojgar runs in the browser, so there is nothing to install."
   },
-  "mainQuestion": "Is Your product right for my team?",
-  "itDependsAnswer": "It depends on how often your team does this job and where the work lives today. If the job comes up every week and the work is spread across email and spreadsheets, Your product saves time because it keeps everything in one place. If the job comes up a few times a year, a shared document may be enough.",
-  "features": [
-    {
-      "title": "One place for the work",
-      "body": "Every item, file and decision lives in one place that the whole team can see."
-    },
-    {
-      "title": "Clear next steps",
-      "body": "Each person sees what is left to do and who is waiting on them."
-    },
-    {
-      "title": "A record of changes",
-      "body": "Every change is saved with who made it and when."
-    }
-  ],
-  "audience": [
-    {
-      "title": "Teams that run the job weekly",
-      "body": "Everyone sees the same list, so nothing waits on an email thread."
-    },
-    {
-      "title": "The person who signs off",
-      "body": "Each change has a name and a time, so a review takes minutes."
-    }
-  ],
-  "steps": [
-    {
-      "title": "Create an account",
-      "body": "Open the app and sign up with your work email."
-    },
-    {
-      "title": "Add your first item",
-      "body": "Bring in what you track today, or start a fresh list."
-    },
-    {
-      "title": "Invite your team",
-      "body": "Teammates see the same work and what is waiting on them."
-    }
-  ],
+  "mainQuestion": "Is Rojgar right for me?",
+  "itDependsAnswer": "It depends on what you need. Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work. If that is the job you need done, Rojgar is a good fit. If you need something else, it may not be the right tool yet. Open the app to try it.",
+  "features": [],
   "faq": [
     {
-      "question": "What is Your product?",
-      "answer": "Your product is a web app that helps a team do one job well. It keeps the work in one place, shows what is left to do, and records what changed."
+      "question": "What is Rojgar?",
+      "answer": "Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work."
     },
     {
-      "question": "Who is Your product for?",
-      "answer": "It is for teams that do this job every week and want one place to do it."
+      "question": "Who is Rojgar for?",
+      "answer": "It is for anyone who needs what Rojgar does."
     },
     {
-      "question": "How do I start?",
-      "answer": "Open the app and create an account. It takes about a minute."
+      "question": "How do I start with Rojgar?",
+      "answer": "Open the app and create an account."
     }
   ],
   "testimonials": [],
   "pricing": {
-    "question": "How much does Your product cost?",
-    "answer": "It depends on the size of your team. Contact us and we will send a price for your team.",
+    "question": "How much does Rojgar cost?",
+    "answer": "It depends on how you use it. Prices are not listed here yet. Open the app to get started.",
     "plans": []
   },
   "about": {
-    "question": "Who makes Your product?",
-    "answer": "A small team that builds tools for this job. We answer every message ourselves.",
-    "body": "We built Your product because the work kept getting lost between email threads and spreadsheets."
+    "question": "Who makes Rojgar?",
+    "answer": "Rojgar is made by the team that runs it. Open the app to see what it does.",
+    "body": "Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work."
   },
   "cta": {
     "label": "Open the app",
     "href": "/app/"
   },
-  "asOf": "October 2026",
-  "publishedAt": "2026-10-19",
-  "updatedAt": "2026-10-19",
+  "hero": {
+    "headline": "Rojgar",
+    "subhead": "Rojgar is a hiring marketplace where businesses can post jobs and hire employees, and job seekers can find work."
+  },
+  "audience": [],
+  "steps": [],
   "productShot": null,
-  "starter": true
+  "starter": true,
+  "asOf": "October 2026",
+  "publishedAt": "2026-10-31",
+  "updatedAt": "2026-10-31"
 }
