@@ -1,24 +1,24 @@
 {
   "version": 1,
   "preset": null,
-  "name": "Brand",
+  "name": "Warm & local",
   "mode": "light",
   "fonts": {
-    "heading": "Sora",
-    "body": "Inter",
+    "heading": "Poppins",
+    "body": "Nunito",
     "mono": "JetBrains Mono",
     "headingWeight": 600,
     "bodyWeight": 400
   },
   "colors": {
-    "primary": "#2563eb",
-    "accent": "#f59e0b",
-    "background": "#ffffff",
-    "surface": "#f8fafc",
-    "text": "#111827"
+    "primary": "#d9731a",
+    "accent": "#15803d",
+    "background": "#fdf7ef",
+    "surface": "#ffffff",
+    "text": "#2b2117"
   },
   "shape": {
-    "radius": "md",
+    "radius": "lg",
     "borderWidth": 1,
     "shadow": "soft"
   },
