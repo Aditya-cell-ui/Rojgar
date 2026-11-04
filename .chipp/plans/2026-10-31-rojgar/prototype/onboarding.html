@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome · Rojgar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="proto-bar"><span>Prototype · view as:</span><a href="index.html">Employer</a><a href="find-jobs.html">Job seeker</a><a href="admin.html">Admin</a><a class="on" href="onboarding.html">Welcome screen</a></div>
+<div class="onb">
+  <div class="brand" style="justify-content:center">
+    <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div>
+    <div class="brand-name">Rojgar</div>
+  </div>
+  <h1 style="text-align:center">Welcome to Rojgar. What brings you here?</h1>
+  <p class="muted" style="text-align:center;margin-top:8px">Pick one. You can't switch later with the same email.</p>
+
+  <div class="choice">
+    <div class="card on">
+      <div class="illus" style="background:var(--primary-tint)">
+        <svg width="140" height="90" viewBox="0 0 140 90" fill="none"><rect x="20" y="30" width="100" height="52" rx="10" fill="#d9731a"/><path d="M20 30l12-18h76l12 18" fill="#fdf7ef" stroke="#d9731a" stroke-width="3"/><path d="M32 12h76" stroke="#d9731a" stroke-width="3"/><rect x="58" y="52" width="24" height="30" rx="4" fill="#fdf7ef"/><rect x="30" y="44" width="20" height="16" rx="4" fill="#fdf7ef"/><rect x="90" y="44" width="20" height="16" rx="4" fill="#fdf7ef"/></svg>
+      </div>
+      <h2>I want to hire</h2>
+      <p class="muted" style="margin-top:6px">Post jobs for your shop, office or business. See who fits and book interviews.</p>
+      <div class="row" style="margin-top:14px"><span class="chip chip-orange">Selected</span></div>
+    </div>
+    <a class="card" href="profile.html">
+      <div class="illus" style="background:var(--accent-tint)">
+        <svg width="140" height="90" viewBox="0 0 140 90" fill="none"><circle cx="70" cy="30" r="16" fill="#15803d"/><path d="M40 84a30 30 0 0 1 60 0z" fill="#15803d"/><rect x="88" y="50" width="34" height="26" rx="6" fill="#fdf7ef" stroke="#15803d" stroke-width="3"/><path d="M98 50v-5h14v5" stroke="#15803d" stroke-width="3"/></svg>
+      </div>
+      <h2>I want a job</h2>
+      <p class="muted" style="margin-top:6px">Build your profile once. Find work that fits your skills and apply in minutes.</p>
+    </a>
+  </div>
+
+  <section class="card" style="max-width:620px;margin:0 auto">
+    <h2>Tell us about your business</h2>
+    <p class="muted small" style="margin:4px 0 18px">Job seekers see this on every job you post.</p>
+    <div class="field"><label>Business name</label><input class="input" value="Sharma Sweets &amp; Bakery"></div>
+    <div class="form-grid">
+      <div class="field"><label>City</label><input class="input" value="Jaipur"></div>
+      <div class="field"><label>Industry</label><select class="input"><option>Food &amp; restaurants</option></select></div>
+    </div>
+    <div class="field"><label>About (optional)</label><textarea class="input" style="min-height:80px">Family sweet shop and bakery in Malviya Nagar since 1998. Two counters, a small kitchen and home delivery.</textarea></div>
+    <div class="row between">
+      <span class="small muted">Step 2 of 2</span>
+      <a class="btn" href="index.html">Go to Hiring home</a>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post a job · Rojgar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<div class="proto-bar"><span>Prototype · view as:</span><a class="on" href="index.html">Employer</a><a href="find-jobs.html">Job seeker</a><a href="admin.html">Admin</a><a href="onboarding.html">Welcome screen</a></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div>
+      <div><div class="brand-name">Rojgar</div><div class="brand-sub">Sharma Sweets &amp; Bakery</div></div>
+    </div>
+    <nav class="nav">
+      <a href="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hiring home</a>
+      <a class="active" href="post-job.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Post a job</a>
+      <a href="applicants.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Applicants</a>
+      <a href="candidates.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Find candidates</a>
+      <a href="messages-employer.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Messages<span class="badge">2</span></a>
+      <a href="interviews.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Interviews</a>
+      <a href="salaries-employer.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/></svg>Salary insights</a>
+      <div class="nav-label">Account</div>
+      <a href="company-edit.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Business profile</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Team &amp; settings</a>
+      </nav>
+    <div class="sidebar-foot"><div class="avatar">PS</div><div><b>Priya Sharma</b><div class="tiny muted">Owner</div></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar"><a class="bell" href="#" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>3</i></a></div>
+    <div class="page-head">
+      <div>
+        <a class="crumb" href="index.html">← Hiring home</a>
+        <h1>Post a job</h1>
+        <p>Clear pay and a clear shift bring better applicants.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-secondary" href="index.html">Save draft</a>
+        <a class="btn" href="applicants.html">Publish job</a>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="stack">
+        <section class="card">
+          <h2 style="margin-bottom:16px">1. Basics</h2>
+          <div class="field"><label>Job title</label><input class="input" value="Counter Sales Assistant"></div>
+          <div class="form-grid"><div class="field"><label>Role category</label><select class="input"><option>Retail &amp; sales</option></select></div><div class="field"><label>Education needed</label><select class="input"><option>12th pass</option></select></div></div>
+          <div class="field"><label>Description</label>
+            <textarea class="input">Serve customers at our sweets counter, pack orders, and handle billing. Busy hours are 5 pm to 9 pm and festival weeks. We train you on our billing software.</textarea>
+            <span class="hint">What the person will do every day, and what makes your place good to work at.</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-bottom:16px">2. Pay</h2>
+          <div class="form-grid">
+            <div class="field"><label>Minimum (₹)</label><input class="input" value="14,000"></div>
+            <div class="field"><label>Maximum (₹)</label><input class="input" value="18,000"></div>
+          </div>
+          <div class="label" style="margin-bottom:8px">Paid per</div>
+          <div class="seg"><span>Hour</span><span>Day</span><span class="on">Month</span></div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-bottom:16px">3. Skills and experience</h2>
+          <div class="field"><label>Required skills</label>
+            <div class="input" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              <span class="skill" style="margin:0">Customer service ×</span>
+              <span class="skill" style="margin:0">Billing ×</span>
+              <span class="skill" style="margin:0">Cash handling ×</span>
+              <span class="skill" style="margin:0">Hindi ×</span>
+              <span class="muted small">Add a skill…</span>
+            </div>
+            <span class="hint">Rojgar matches seekers on these skills.</span>
+          </div>
+          <div class="field" style="max-width:260px"><label>Minimum experience</label><select class="input"><option>1 year</option></select></div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-bottom:16px">4. Job type and schedule</h2>
+          <div class="label" style="margin-bottom:8px">Job type</div>
+          <div class="seg" style="margin-bottom:18px"><span class="on">Full time</span><span>Part time</span><span>Contract</span><span>Daily wage</span><span>Internship</span><span>Walk-in</span></div>
+          <p class="small muted" style="margin:-8px 0 14px">Choose Walk-in to ask for a date, time and venue (shown only for walk-in jobs).</p>
+          <div class="form-grid">
+            <div class="field"><label>Shift</label><select class="input"><option>Afternoon to night</option></select></div>
+            <div class="field"><label>Hours</label><input class="input" value="1:00 pm to 9:30 pm"></div>
+          </div>
+          <div class="label" style="margin-bottom:8px">Days</div>
+          <div class="seg"><span class="on">Mon</span><span class="on">Tue</span><span>Wed</span><span class="on">Thu</span><span class="on">Fri</span><span class="on">Sat</span><span class="on">Sun</span></div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-bottom:16px">5. Place and openings</h2>
+          <div class="form-grid">
+            <div class="field"><label>City or area</label><input class="input" value="Malviya Nagar, Jaipur"></div>
+            <div class="field"><label>Openings</label><input class="input" value="2"></div>
+          </div>
+          <div class="seg"><span class="on">On site</span><span>Remote</span><span>Hybrid</span></div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin-bottom:16px">6. Benefits</h2>
+          <div class="seg"><span class="on">Free lunch</span><span class="on">Diwali bonus</span><span class="on">Paid leave</span><span>Provident fund</span><span>Health cover</span><span>Travel allowance</span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>7. Screening questions</h2><span class="tiny muted">Up to 5 · seekers answer when they apply</span></div>
+          <div class="list">
+            <div class="list-item"><div class="grow"><b class="small">Do you know billing software?</b><div class="tiny muted">Yes or no · required</div></div><a class="small" href="#">Edit</a></div>
+            <div class="list-item"><div class="grow"><b class="small">Can you work evenings and weekends?</b><div class="tiny muted">Yes or no · required</div></div><a class="small" href="#">Edit</a></div>
+            <div class="list-item"><div class="grow"><b class="small">How soon can you start?</b><div class="tiny muted">Choice: Now, 1 week, 1 month · optional</div></div><a class="small" href="#">Edit</a></div>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="#" style="margin-top:12px">+ Add a question</a>
+        </section>
+
+        <section class="card" style="border-style:dashed">
+          <h2 style="margin-bottom:6px">Walk-in details <span class="chip chip-orange">only if Walk-in</span></h2>
+          <div class="form-grid" style="margin-top:12px"><div class="field"><label>Date</label><input class="input" value="4 Nov 2026"></div><div class="field"><label>Time</label><input class="input" value="10:00 am to 2:00 pm"></div></div>
+          <div class="field"><label>Venue</label><input class="input" value="Tonk Road showroom, near Gopalpura Bypass"></div>
+        </section>
+      </div>
+
+      <aside class="card" style="position:sticky;top:20px">
+        <span class="tiny muted">Preview, as seekers see it</span>
+        <div class="job-card" style="margin-top:12px">
+          <div class="logo">SS</div>
+          <div class="grow">
+            <h3>Counter Sales Assistant</h3>
+            <div class="small muted">Sharma Sweets &amp; Bakery</div>
+          </div>
+        </div>
+        <div class="pay" style="margin-top:14px">₹14,000 to ₹18,000 / month</div>
+        <div class="meta"><span>Full time</span><span>1:00 to 9:30 pm</span><span>Malviya Nagar</span></div>
+        <div style="margin-top:12px"><span class="skill">Customer service</span><span class="skill">Billing</span><span class="skill">Cash handling</span><span class="skill">Hindi</span></div>
+        <p class="small muted" style="margin-top:8px">1+ year experience · 2 openings</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

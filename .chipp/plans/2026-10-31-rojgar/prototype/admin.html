@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Rojgar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<div class="proto-bar"><span>Prototype · view as:</span><a href="index.html">Employer</a><a href="find-jobs.html">Job seeker</a><a class="on" href="admin.html">Admin</a><a href="onboarding.html">Welcome screen</a></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></div><div><div class="brand-name">Rojgar</div><div class="brand-sub">Platform admin</div></div></div>
+    <nav class="nav">
+      <a class="active" href="admin.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Admin</a>
+      </nav>
+    <div class="sidebar-foot"><div class="avatar d">RT</div><div><b>Rojgar team</b><div class="tiny muted">Admin</div></div></div>
+  </aside>
+  <main class="main">
+    <div class="topbar"><a class="bell" href="#" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i>3</i></a></div>
+
+    <div class="page-head"><div><h1>Platform admin</h1><p>Keep Rojgar fair and safe.</p></div></div>
+    <div class="stats">
+      <div class="card stat"><div class="lbl">Businesses</div><div class="num">412</div><div class="trend">+18 this week</div></div>
+      <div class="card stat"><div class="lbl">Job seekers</div><div class="num">5,830</div><div class="trend">+240 this week</div></div>
+      <div class="card stat"><div class="lbl">Open jobs</div><div class="num">1,126</div></div>
+      <div class="card stat"><div class="lbl">Applications</div><div class="num">9,402</div></div>
+      <div class="card stat"><div class="lbl">Hires this month</div><div class="num">87</div></div>
+    </div>
+    <section class="card" style="margin-bottom:20px">
+      <div class="card-head"><h2>Reports</h2><span class="chip chip-orange">4 open</span></div>
+      <table><thead><tr><th>What</th><th>Reason</th><th>Reported</th><th></th></tr></thead><tbody>
+        <tr><td><b>Job:</b> Work from home data entry</td><td>Asks for money to apply</td><td>Today</td><td><div class="row"><a class="btn btn-danger btn-sm" href="#">Remove job</a><a class="btn btn-secondary btn-sm" href="#">Pause</a><a class="btn btn-ghost btn-sm" href="#">Dismiss</a></div></td></tr>
+        <tr><td><b>Review:</b> on Pink City Mobiles</td><td>Abusive words</td><td>Yesterday</td><td><div class="row"><a class="btn btn-danger btn-sm" href="#">Remove review</a><a class="btn btn-ghost btn-sm" href="#">Dismiss</a></div></td></tr>
+        <tr><td><b>Account:</b> QuickHire Agency</td><td>Fake business</td><td>27 Oct</td><td><div class="row"><a class="btn btn-danger btn-sm" href="#">Suspend account</a><a class="btn btn-ghost btn-sm" href="#">Dismiss</a></div></td></tr>
+        <tr><td><b>Message:</b> in a chat with a seeker</td><td>Spam</td><td>26 Oct</td><td><div class="row"><a class="btn btn-secondary btn-sm" href="#">Open chat</a><a class="btn btn-ghost btn-sm" href="#">Dismiss</a></div></td></tr>
+      </tbody></table>
+    </section>
+    <div class="two-col" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <section class="card"><div class="card-head"><h2>Jobs</h2><input class="input" placeholder="Search jobs" style="max-width:200px"></div>
+        <table><thead><tr><th>Job</th><th>Business</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Counter Sales Assistant</td><td>Sharma Sweets</td><td><span class="chip chip-green">Open</span></td></tr>
+          <tr><td>Billing Executive</td><td>Gupta Mart</td><td><span class="chip chip-green">Open</span></td></tr>
+          <tr><td>Part-time Accountant</td><td>Sharma Sweets</td><td><span class="chip chip-orange">Paused</span></td></tr>
+          <tr><td>Work from home data entry</td><td>QuickHire Agency</td><td><span class="chip chip-red">Reported</span></td></tr>
+        </tbody></table></section>
+      <section class="card"><div class="card-head"><h2>Accounts</h2><input class="input" placeholder="Search accounts" style="max-width:200px"></div>
+        <table><thead><tr><th>Name</th><th>Type</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Priya Sharma</td><td>Employer</td><td><span class="chip chip-green">Active</span></td></tr>
+          <tr><td>Ravi Kumar</td><td>Seeker</td><td><span class="chip chip-green">Active</span></td></tr>
+          <tr><td>Anil Choudhary</td><td>Seeker</td><td><span class="chip chip-green">Active</span></td></tr>
+          <tr><td>QuickHire Agency</td><td>Employer</td><td><span class="chip chip-red">Reported</span></td></tr>
+        </tbody></table></section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
