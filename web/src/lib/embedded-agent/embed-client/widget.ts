@@ -5,9 +5,8 @@
  *
  * Built on the EXACT SAME primitives as the inline panel
  * (`EmbedChatController` + `mountChippEmbedPanel`) -- there is no second
- * runtime here, no iframe element anywhere in this module (see the
- * no-iframe regression test in __tests__/widget_test.ts, which statically
- * greps this file, matching the existing convention for panel.ts), and no
+ * runtime here, no iframe element anywhere in this module (never add one,
+ * matching the existing convention for panel.ts), and no
  * fork of the message/streaming state machine. A host can mount this next
  * to (or instead of) `mountChippEmbedPanel` against the SAME controller
  * instance -- see surfaces.ts -- and both surfaces stay in sync because
@@ -67,6 +66,28 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const CLOSE_ICON_PATH = "M18 6 6 18M6 6l12 12";
+const MINIMIZE_ICON_PATH = "M5 12h14";
+const CHAT_ICON_PATH =
+  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z";
+
+/** A 24x24 stroke icon built from DOM nodes (no markup strings). */
+function icon(pathData: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", pathData);
+  svg.append(path);
+  return svg;
+}
+
 /**
  * Injects the widget's positioning/responsive CSS once per document.
  * Idempotent across repeated mounts (checked by element id) so mounting
@@ -84,6 +105,8 @@ function ensureStylesInjected(doc: Document): void {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  color: var(--chipp-embed-foreground, var(--foreground, #111111));
+  font-family: var(--chipp-embed-font-family, inherit);
 }
 .chipp-embed-widget--bottom-right {
   right: calc(var(--chipp-embed-widget-offset, 1.5rem) + env(safe-area-inset-right, 0px));
@@ -94,13 +117,19 @@ function ensureStylesInjected(doc: Document): void {
   align-items: flex-start;
 }
 .chipp-embed-widget__panel {
+  box-sizing: border-box;
   width: var(--chipp-embed-widget-panel-width, 380px);
+  max-width: calc(100vw - 2 * var(--chipp-embed-widget-offset, 1.5rem));
   height: var(--chipp-embed-widget-panel-height, 600px);
-  max-height: min(var(--chipp-embed-widget-panel-height, 600px), 80vh);
+  max-height: min(var(--chipp-embed-widget-panel-height, 600px), calc(100dvh - var(--chipp-embed-widget-size, 3.5rem) - 3 * var(--chipp-embed-widget-offset, 1.5rem)));
   margin-bottom: 0.75rem;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--chipp-embed-background, var(--background, #ffffff));
+  color: var(--chipp-embed-foreground, var(--foreground, #111111));
+  border: 1px solid var(--chipp-embed-border-color, var(--border, #e5e7eb));
+  border-radius: var(--chipp-embed-radius, var(--radius, 0.75rem));
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
 }
 /* "display: flex" above outranks the browser's own [hidden] rule, so a
@@ -111,9 +140,81 @@ function ensureStylesInjected(doc: Document): void {
 .chipp-embed-widget__panel--minimized .chipp-embed-widget__panel-body {
   display: none;
 }
+.chipp-embed-widget__header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 3.25rem;
+  padding: 0.5rem;
+  padding-inline: 1rem 0.5rem;
+  border-bottom: 1px solid var(--chipp-embed-border-color, var(--border, #e5e7eb));
+  flex-shrink: 0;
+}
+.chipp-embed-widget__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Header actions are real icon buttons: a 2.5rem square with the glyph
+   centred, so a host page's reset (padding: 0, a bare UA button) never
+   leaves a tiny box flush against the panel edge. */
+.chipp-embed-widget__header-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--chipp-embed-radius, var(--radius, 0.5rem));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.75;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.chipp-embed-widget__header-button:hover,
+.chipp-embed-widget__header-button:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.chipp-embed-widget__header-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.chipp-embed-widget__panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The floating shell already draws the border and the corners, so the
+   panel inside it does not draw a second set. */
+.chipp-embed-widget__panel-body > .chipp-embed-panel {
+  border: none !important;
+  border-radius: 0 !important;
+  flex: 1;
+  min-height: 0;
+}
+.chipp-embed-widget__panel-body .chipp-embed-panel__messages {
+  overscroll-behavior: contain;
+}
 .chipp-embed-widget__launcher {
+  box-sizing: border-box;
   width: var(--chipp-embed-widget-size, 3.5rem);
   height: var(--chipp-embed-widget-size, 3.5rem);
+  padding: 0;
   border-radius: 50%;
   border: none;
   cursor: pointer;
@@ -121,6 +222,26 @@ function ensureStylesInjected(doc: Document): void {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.chipp-embed-widget__launcher-icon {
+  display: inline-flex;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.chipp-embed-widget__launcher-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* While the panel is open the launcher turns into its close button. */
+.chipp-embed-widget__launcher-icon--close,
+.chipp-embed-widget--open .chipp-embed-widget__launcher-icon--open {
+  display: none;
+}
+.chipp-embed-widget--open .chipp-embed-widget__launcher-icon--close {
+  display: inline-flex;
 }
 .chipp-embed-widget__badge {
   position: absolute;
@@ -134,17 +255,37 @@ function ensureStylesInjected(doc: Document): void {
   text-align: center;
   padding: 0 0.25rem;
 }
-@media (max-width: 480px) {
+/* Phones (and short landscape screens): the open panel takes the whole
+   screen, clear of the notch, the home indicator and the keyboard. The
+   launcher hides while it is open, so it never sits over the composer;
+   the header's close button closes the chat. --chipp-embed-widget-vv-*
+   track window.visualViewport (set by mountChippEmbedWidget), so the
+   panel shrinks above the on-screen keyboard instead of under it. */
+@media (max-width: 480px), (max-height: 480px) {
   .chipp-embed-widget__panel {
     position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
+    top: var(--chipp-embed-widget-vv-top, 0px);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    max-width: none;
+    height: var(--chipp-embed-widget-vv-height, 100dvh);
+    max-height: none;
     margin: 0;
+    border: none;
     border-radius: 0;
+    box-shadow: none;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .chipp-embed-widget--keyboard .chipp-embed-widget__panel {
+    padding-bottom: 0;
+  }
+  .chipp-embed-widget--open .chipp-embed-widget__launcher {
+    display: none;
   }
 }
 `;
@@ -201,40 +342,34 @@ export function mountChippEmbedWidget(
   panelRoot.setAttribute("aria-modal", "true");
   panelRoot.setAttribute("aria-label", panelLabel);
   panelRoot.hidden = true;
-  panelRoot.style.background =
-    "var(--chipp-embed-background, var(--background, #ffffff))";
-  panelRoot.style.borderRadius =
-    "var(--chipp-embed-radius, var(--radius, 0.75rem))";
 
   const titleEl = el("span", "chipp-embed-widget__title", [panelLabel]);
-  titleEl.style.fontWeight = "600";
-  titleEl.style.flex = "1";
 
-  const minimizeButton = el("button", "chipp-embed-widget__minimize", [
-    "\u2013",
-  ]);
+  const minimizeButton = el(
+    "button",
+    "chipp-embed-widget__header-button chipp-embed-widget__minimize",
+    [icon(MINIMIZE_ICON_PATH)],
+  );
   minimizeButton.type = "button";
   minimizeButton.setAttribute("aria-label", "Minimize chat");
+  minimizeButton.setAttribute("title", "Minimize");
 
-  const closeButton = el("button", "chipp-embed-widget__close", ["\u00d7"]);
+  const closeButton = el(
+    "button",
+    "chipp-embed-widget__header-button chipp-embed-widget__close",
+    [icon(CLOSE_ICON_PATH)],
+  );
   closeButton.type = "button";
   closeButton.setAttribute("aria-label", "Close chat");
+  closeButton.setAttribute("title", "Close");
 
   const header = el("div", "chipp-embed-widget__header", [
     titleEl,
     minimizeButton,
     closeButton,
   ]);
-  header.style.display = "flex";
-  header.style.alignItems = "center";
-  header.style.gap = "0.5rem";
-  header.style.padding = "0.75rem";
-  header.style.borderBottom =
-    "1px solid var(--chipp-embed-border-color, var(--border, #e5e7eb))";
 
   const panelBody = el("div", "chipp-embed-widget__panel-body");
-  panelBody.style.flex = "1";
-  panelBody.style.minHeight = "0";
 
   panelRoot.append(header, panelBody);
 
@@ -244,13 +379,22 @@ export function mountChippEmbedWidget(
   badge.style.background = "var(--chipp-embed-error-color, #dc2626)";
   badge.style.color = "#ffffff";
 
-  const launcherIcon = el("span", "chipp-embed-widget__launcher-icon", [
-    "\uD83D\uDCAC",
-  ]);
-  launcherIcon.setAttribute("aria-hidden", "true");
+  const launcherOpenIcon = el(
+    "span",
+    "chipp-embed-widget__launcher-icon chipp-embed-widget__launcher-icon--open",
+    [icon(CHAT_ICON_PATH)],
+  );
+  launcherOpenIcon.setAttribute("aria-hidden", "true");
+  const launcherCloseIcon = el(
+    "span",
+    "chipp-embed-widget__launcher-icon chipp-embed-widget__launcher-icon--close",
+    [icon(CLOSE_ICON_PATH)],
+  );
+  launcherCloseIcon.setAttribute("aria-hidden", "true");
 
   const launcherButton = el("button", "chipp-embed-widget__launcher", [
-    launcherIcon,
+    launcherOpenIcon,
+    launcherCloseIcon,
     badge,
   ]);
   launcherButton.type = "button";
@@ -282,6 +426,11 @@ export function mountChippEmbedWidget(
     } else {
       badge.style.display = "none";
       launcherButton.setAttribute("aria-label", launcherLabel);
+    }
+    // Open, the launcher is the panel's close button (desktop only; on a
+    // phone it hides behind the full-screen panel).
+    if (state === "open") {
+      launcherButton.setAttribute("aria-label", "Close chat");
     }
   }
 
@@ -345,8 +494,49 @@ export function mountChippEmbedWidget(
 
   panelRoot.addEventListener("keydown", handleKeydown);
 
+  // On a phone the open panel fills the screen. iOS keeps the layout
+  // viewport full height when the keyboard opens, so a plain 100dvh panel
+  // puts the composer under the keyboard. Track the visual viewport and
+  // size the panel to it while the chat is open.
+  const win = doc.defaultView;
+  const viewport = win?.visualViewport ?? null;
+  function syncViewport(): void {
+    if (!viewport || !win) return;
+    root.style.setProperty(
+      "--chipp-embed-widget-vv-height",
+      `${viewport.height}px`,
+    );
+    root.style.setProperty(
+      "--chipp-embed-widget-vv-top",
+      `${viewport.offsetTop}px`,
+    );
+    // A keyboard (or any bar) taking more than a sixth of the screen.
+    root.classList.toggle(
+      "chipp-embed-widget--keyboard",
+      win.innerHeight - viewport.height > win.innerHeight / 6,
+    );
+  }
+  let trackingViewport = false;
+  function trackViewport(on: boolean): void {
+    if (!viewport || on === trackingViewport) return;
+    trackingViewport = on;
+    if (on) {
+      viewport.addEventListener("resize", syncViewport);
+      viewport.addEventListener("scroll", syncViewport);
+      syncViewport();
+    } else {
+      viewport.removeEventListener("resize", syncViewport);
+      viewport.removeEventListener("scroll", syncViewport);
+      root.style.removeProperty("--chipp-embed-widget-vv-height");
+      root.style.removeProperty("--chipp-embed-widget-vv-top");
+      root.classList.remove("chipp-embed-widget--keyboard");
+    }
+  }
+
   function render(): void {
     panelRoot.hidden = state === "closed";
+    root.classList.toggle("chipp-embed-widget--open", state === "open");
+    trackViewport(state === "open");
     panelRoot.classList.toggle(
       "chipp-embed-widget__panel--minimized",
       state === "minimized",
@@ -355,6 +545,7 @@ export function mountChippEmbedWidget(
       "aria-expanded",
       state === "closed" ? "false" : "true",
     );
+    updateBadge();
     options.onStateChange?.(state);
   }
 
@@ -419,6 +610,7 @@ export function mountChippEmbedWidget(
       return unreadTracker.count;
     },
     destroy(): void {
+      trackViewport(false);
       panelRoot.removeEventListener("keydown", handleKeydown);
       unsubscribe();
       panelHandle.destroy();

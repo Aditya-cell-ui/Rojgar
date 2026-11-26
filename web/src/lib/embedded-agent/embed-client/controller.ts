@@ -87,8 +87,11 @@ export interface EmbedChatController {
  */
 export function sanitizeVoiceFeatures(raw: unknown): EmbedVoiceFeatures | null {
   if (!raw || typeof raw !== "object") return null;
-  const v = raw as { input?: unknown; output?: unknown };
-  return { input: v.input === true, output: v.output === true };
+  const v = raw as { input?: unknown; output?: unknown; live?: unknown };
+  const features: EmbedVoiceFeatures = { input: v.input === true, output: v.output === true };
+  // Only a literal true turns voice mode on; absent stays absent (older runtime).
+  if (v.live === true) features.live = true;
+  return features;
 }
 
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
@@ -495,6 +498,10 @@ export function createEmbedChatController(
       setState({ messages, status: "idle" });
     },
 
+    // A failed send is never silent: even when the thread create fails (CORS preflight, network),
+    // the person's message is added first and marked as failed, with no orphan assistant bubble.
+    // A stream error after partial text keeps the partial answer and marks the assistant message.
+    // retry() reuses the same clientMessageId and clears the error.
     async sendMessage(
       text: string,
       options?: { hostContext?: Record<string, string | number | boolean> },
@@ -566,6 +573,14 @@ export function createEmbedChatController(
       }
     },
 
+    /*
+     * Upload rules: a refused file (policy, type, size, no capabilities) shows its error in the tray
+     * and never uploads or creates a thread. Accepted files share ONE created thread and go up as
+     * multipart with no Content-Type set (the browser adds the boundary). At send, error entries are
+     * dropped; a files-only message (no text) still sends, and a send with no files has no `files`
+     * field. retry() resends the same file ids with the same clientMessageId. Switching thread empties
+     * the tray. A failed capabilities load leaves fileUploads null and never throws.
+     */
     async attachFiles(files: ArrayLike<Blob & { name?: string }>): Promise<void> {
       const uploads: Promise<void>[] = [];
       for (const file of Array.from(files)) {

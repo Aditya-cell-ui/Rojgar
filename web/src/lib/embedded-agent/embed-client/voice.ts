@@ -21,6 +21,7 @@ import type {
   EmbedControllerState,
   EmbedMessage,
   EmbedTransport,
+  EmbedVoiceErrorReporter,
   EmbedVoiceFeatures,
   EmbedVoiceTransport,
 } from "./types.ts";
@@ -257,6 +258,12 @@ export function describeVoiceRequestError(err: unknown, fallback: string): strin
 export interface EmbedVoiceControllerOptions {
   /** Called with each transcript (also when a recording stops at the time limit). */
   onTranscript?: (text: string) => void;
+  /**
+   * Reports a read-aloud failure that is a bug or an outage (a 5xx). The
+   * person always sees a sentence; expected refusals (rate limit, voice off,
+   * the agent's voice unavailable) are shown and not reported.
+   */
+  reportError?: EmbedVoiceErrorReporter;
 }
 
 export function createEmbedVoiceController(
@@ -365,6 +372,10 @@ export function createEmbedVoiceController(
       if (abort.signal.aborted) return;
       stopPlayback();
       const blockedAutoplay = (err as { name?: unknown } | null)?.name === "NotAllowedError";
+      const status = transportStatus(err);
+      if (!blockedAutoplay && status !== null && status >= 500) {
+        options.reportError?.(err, { feature: "read-aloud", stage: "speech", code: `http_${status}` });
+      }
       setState({
         error: blockedAutoplay
           ? "Your browser blocked audio. Press play to listen."
@@ -373,7 +384,9 @@ export function createEmbedVoiceController(
     }
   }
 
-  // Auto-speak: a reply that goes from streaming/pending to complete.
+  // Auto-speak: a reply that goes from streaming/pending to complete. A message that
+  // arrives already complete (loaded history) is never spoken. The setting persists
+  // in storage. With no voice block from the runtime, features stay null (no voice).
   const lastStatus = new Map<string, EmbedMessage["status"]>();
   function onChatState(s: EmbedControllerState): void {
     const features = s.voice ?? null;

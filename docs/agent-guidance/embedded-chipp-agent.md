@@ -94,7 +94,7 @@ it. Without `JWT_SECRET` the chat still works, with no app tools.
 | `imageGeneration` | Image generation and editing (on by default). Images show in the chat. |
 | `videoGeneration` | Video generation. The chat shows a player when the video is ready (1 to 4 minutes). |
 | `deepResearch` | Long, cited research reports. The reply can take a few minutes. If sync_chipp_agent ever says the plan blocks it, tell the person; never build a workaround. |
-| `voice` | Mic input and spoken replies in the chat. Off unless asked for. |
+| `voice` | Mic input and spoken replies in the chat, in the agent's selected voice (a "Bring your own voice" ElevenLabs voice included). When the agent's Voice agent is also on in Chipp, the panel shows a Voice mode button: a live, two-way voice conversation with an animated view, Mute, Transcript and Exit voice mode, on the same thread as the text chat. Off unless asked for. Never call ElevenLabs or LiveKit with your own keys: the panel does voice through Chipp. |
 | `fileUploads` | The person can attach files and images in the chat. Off unless asked for. |
 
 Change a switch, then call sync_chipp_agent. Never build your own image,

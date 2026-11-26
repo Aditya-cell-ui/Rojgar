@@ -2,8 +2,8 @@
  * Pure, DOM-free unread-message tracker backing the floating widget's
  * unread-state indicator (CHIPPD-961 Scope B). Deliberately has zero DOM
  * dependency -- same rationale as controller.ts/transport.ts -- so it is
- * directly unit-testable under Deno without a browser/jsdom harness (this
- * repo has none; see widget_test.ts).
+ * directly runnable under Deno without a browser/jsdom harness (this
+ * repo has none).
  */
 import type { EmbedMessage } from "./types.ts";
 

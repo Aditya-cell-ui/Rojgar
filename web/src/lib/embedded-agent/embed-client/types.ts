@@ -302,6 +302,53 @@ export interface EmbedVoiceFeatures {
   input: boolean;
   /** Play buttons and the read-aloud toggle. */
   output: boolean;
+  /**
+   * Voice mode button: a live, two-way voice conversation with the agent
+   * (`POST /api/v1/embed/voice/session`). Absent on an older runtime: no
+   * voice mode button.
+   */
+  live?: boolean;
+}
+
+/**
+ * Body of `POST /api/v1/embed/voice/session`. The runtime reads ONE field:
+ * the thread to continue. The app, organization and person come only from
+ * the scoped embed token, never from the body.
+ */
+export interface EmbedLiveVoiceSessionRequest {
+  /** Continue this thread by voice. Omit to start a new one. */
+  threadId?: string;
+}
+
+/**
+ * The runtime's answer: a short-lived LiveKit room token for THIS person in
+ * THIS room only (it cannot reach the agent's settings, keys or any other
+ * room). The provider keys stay on the Chipp side.
+ */
+export interface EmbedLiveVoiceSession {
+  /** LiveKit access token for the room (expires with the session). */
+  token: string;
+  /** LiveKit server URL (wss://). */
+  url: string;
+  roomName: string;
+  /** The chat thread the voice conversation writes its transcript to. */
+  chatSessionId: string;
+  /** The runtime ends the call at this length. */
+  maxSessionSeconds: number;
+  /** Matches this call across the browser, API and voice agent logs. */
+  correlationId: string;
+}
+
+/**
+ * Live voice on the same scoped session. Separate from `EmbedTransport` so a
+ * custom transport without it still compiles; the panel then shows no voice
+ * mode button.
+ */
+export interface EmbedLiveVoiceTransport {
+  createLiveVoiceSession(
+    request: EmbedLiveVoiceSessionRequest,
+    opts?: { signal?: AbortSignal },
+  ): Promise<EmbedLiveVoiceSession>;
 }
 
 /**
@@ -322,3 +369,18 @@ export interface EmbedVoiceTransport {
     opts?: { signal?: AbortSignal },
   ): Promise<Blob>;
 }
+
+/** Context for an unexpected voice failure handed to the host's error reporter. */
+export interface EmbedVoiceErrorContext {
+  feature: "live-voice" | "read-aloud";
+  stage: string;
+  code?: string;
+  correlationId?: string;
+}
+
+/**
+ * The host's error reporter (for example the app's `captureException`).
+ * Called only for failures that are bugs or outages, never for expected
+ * states such as a denied microphone or a plan without voice.
+ */
+export type EmbedVoiceErrorReporter = (error: unknown, context: EmbedVoiceErrorContext) => void;

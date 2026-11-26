@@ -17,7 +17,7 @@
  * version bump for a pure UI tweak.
  */
 
-export const EMBED_CLIENT_PACKAGE_VERSION = "0.4.1";
+export const EMBED_CLIENT_PACKAGE_VERSION = "0.5.0";
 
 /**
  * Semver for the SERVER-SIDE client (`server-client.ts`) specifically.

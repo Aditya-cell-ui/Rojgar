@@ -26,6 +26,8 @@
  *   GET    {baseUrl}/api/v1/embed/threads/:id/videos/:jobId
  *          -> a generated video's status (EmbedVideoStatus), scoped to
  *          this thread
+ *   POST   {baseUrl}/api/v1/embed/voice/session
+ *          -> a live voice room (EmbedLiveVoiceSession) for `{ threadId? }`
  *
  * Every request carries ONLY `Authorization: Bearer <ScopedEmbedToken>` --
  * assertNoPermanentCredential() runs on the outgoing headers+body before
@@ -35,6 +37,9 @@ import { assertNoPermanentCredential } from "./token-guard.ts";
 import { EMBED_API_VERSION } from "./version.ts";
 import type {
   EmbedCapabilities,
+  EmbedLiveVoiceSession,
+  EmbedLiveVoiceSessionRequest,
+  EmbedLiveVoiceTransport,
   EmbedUploadedFile,
   EmbedMessage,
   EmbedStreamEvent,
@@ -192,13 +197,88 @@ export function createHttpEmbedVoiceMethods(config: EmbedTransportConfig): Embed
   };
 }
 
+/**
+ * Checks the live voice session answer before anything uses it: every field
+ * present with the right type, a secure LiveKit URL (wss, or ws only for a
+ * loopback dev server), and no permanent Chipp credential anywhere in it.
+ * A malformed answer throws `EmbedLiveVoiceResponseError`, never a half
+ * session.
+ */
+export function parseLiveVoiceSession(raw: unknown): EmbedLiveVoiceSession {
+  const v = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const str = (k: string): string => {
+    const value = v[k];
+    if (typeof value !== "string" || value.length === 0 || value.length > 4096) {
+      throw new EmbedLiveVoiceResponseError(`missing or invalid "${k}"`);
+    }
+    return value;
+  };
+  const token = str("token");
+  const url = str("url");
+  const roomName = str("roomName");
+  const chatSessionId = str("chatSessionId");
+  const correlationId = typeof v.correlationId === "string" ? v.correlationId : "";
+  const maxSessionSeconds = typeof v.maxSessionSeconds === "number" && Number.isFinite(v.maxSessionSeconds) &&
+      v.maxSessionSeconds > 0
+    ? v.maxSessionSeconds
+    : 0;
+  if (!maxSessionSeconds) throw new EmbedLiveVoiceResponseError('missing or invalid "maxSessionSeconds"');
+  if (!isAllowedLiveKitUrl(url)) throw new EmbedLiveVoiceResponseError('"url" is not a secure LiveKit address');
+  const session = { token, url, roomName, chatSessionId, maxSessionSeconds, correlationId };
+  assertNoPermanentCredential(session, "live voice session response");
+  return session;
+}
+
+/** wss://... anywhere; ws:// only for a loopback dev server. */
+export function isAllowedLiveKitUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol === "wss:") return true;
+  return parsed.protocol === "ws:" && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+}
+
+export class EmbedLiveVoiceResponseError extends Error {
+  constructor(detail: string) {
+    super(`Invalid live voice session response: ${detail}`);
+    this.name = "EmbedLiveVoiceResponseError";
+  }
+}
+
+/**
+ * Live voice (see src/api/routes/embed/voice-session.ts):
+ *   POST {baseUrl}/api/v1/embed/voice/session  { threadId? } -> EmbedLiveVoiceSession
+ * Same bearer token and headers as every other call. The body carries only
+ * the thread id; identity comes from the token.
+ */
+export function createHttpEmbedLiveVoiceMethods(config: EmbedTransportConfig): EmbedLiveVoiceTransport {
+  return {
+    async createLiveVoiceSession(
+      request: EmbedLiveVoiceSessionRequest,
+      opts?: { signal?: AbortSignal },
+    ): Promise<EmbedLiveVoiceSession> {
+      const body = JSON.stringify(request.threadId ? { threadId: request.threadId } : {});
+      const raw = await requestJson<unknown>(config, "/api/v1/embed/voice/session", {
+        method: "POST",
+        body,
+        signal: opts?.signal,
+      });
+      return parseLiveVoiceSession(raw);
+    },
+  };
+}
+
 export function createHttpEmbedTransport(
   config: EmbedTransportConfig,
-): EmbedTransport & EmbedVoiceTransport {
+): EmbedTransport & EmbedVoiceTransport & EmbedLiveVoiceTransport {
   assertNoPermanentCredential(config.token, "EmbedTransportConfig.token");
 
   return {
     ...createHttpEmbedVoiceMethods(config),
+    ...createHttpEmbedLiveVoiceMethods(config),
 
     async createThread(opts?: { signal?: AbortSignal }): Promise<EmbedThread> {
       return requestJson<EmbedThread>(config, "/api/v1/embed/threads", {

@@ -10,8 +10,8 @@
  * This module is deliberately DOM-free at the composition level -- it only
  * ever calls the injected `mountPanel`/`mountWidget` functions (defaulting
  * to the real `mountChippEmbedPanel`/`mountChippEmbedWidget`), which is
- * what makes the mode-selection logic itself unit-testable under Deno with
- * no DOM/jsdom harness (see __tests__/widget_test.ts).
+ * what lets the mode-selection logic itself run under Deno with no
+ * DOM/jsdom harness.
  */
 import type { EmbedChatController } from "./controller.ts";
 import { mountChippEmbedPanel } from "./panel.ts";

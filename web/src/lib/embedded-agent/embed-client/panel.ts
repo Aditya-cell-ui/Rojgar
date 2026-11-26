@@ -36,6 +36,14 @@ import {
 import { createEmbedMediaRenderer } from "./media.ts";
 import { createEmbedVoiceController } from "./voice.ts";
 import { mountEmbedVoiceUi } from "./voice-ui.ts";
+import {
+  browserLiveVoiceEnvironment,
+  createEmbedLiveVoiceController,
+  defaultVoiceErrorReporter,
+  type LiveKitModuleLike,
+} from "./live-voice.ts";
+import { mountEmbedLiveVoiceUi } from "./live-voice-ui.ts";
+import type { EmbedVoiceErrorReporter } from "./types.ts";
 
 export interface ChippEmbedPanelOptions {
   placeholder?: string;
@@ -65,6 +73,25 @@ export interface ChippEmbedPanelOptions {
    * into the message box so the person can edit it. true: it is sent at once.
    */
   voiceAutoSend?: boolean;
+  /**
+   * Voice mode: a live, two-way voice conversation with the agent in its
+   * selected voice. On by default; the button shows only when the runtime
+   * says live voice is on for this agent (`capabilities.voice.live`). Pass
+   * false to never show it. Off whenever `voice` is false.
+   */
+  liveVoice?: boolean;
+  /**
+   * Loads the LiveKit web client for voice mode. Default: a pinned ES module
+   * build (`LIVEKIT_CLIENT_ESM_URL`). An app that installs `livekit-client`
+   * passes `() => import("livekit-client")`.
+   */
+  loadLiveKit?: () => Promise<unknown>;
+  /**
+   * The host app's error reporter (for example `captureException`), called
+   * for voice failures that are bugs or outages. Default: the standard
+   * `reportError`, which the host's window error handler receives.
+   */
+  onError?: EmbedVoiceErrorReporter;
 }
 
 /** A host context value as the host page has it, before it goes on the wire. */
@@ -204,6 +231,10 @@ export type ChippEmbedPanelRow =
  * The message list as data: each message, the inline error under a failed
  * one, then the confirmation cards of the active thread. Kept DOM-free so
  * it is unit-tested without a browser.
+ *
+ * A send error shows once, inline under the failed message, never also in
+ * the banner. Only the latest failed message is retryable; an older one
+ * says "Not sent." without Retry. A history-load failure uses the banner.
  */
 export function buildPanelRows(state: EmbedControllerState): {
   rows: ChippEmbedPanelRow[];
@@ -623,6 +654,7 @@ export function mountChippEmbedPanel(
   });
 
   const voice = options.voice === false ? null : createEmbedVoiceController(controller, {
+    reportError: options.onError ?? defaultVoiceErrorReporter,
     onTranscript(text) {
       if (options.voiceAutoSend && !controller.getState().isStreaming) {
         const hostContext = readHostContext(options.getHostContext);
@@ -636,6 +668,26 @@ export function mountChippEmbedPanel(
   });
   const voiceUi = voice
     ? mountEmbedVoiceUi({ voice, chat: controller, composer, before: sendButton, statusParent: root })
+    : null;
+
+  // Voice mode (CHIPPD-4173): the live voice view replaces the message list
+  // and composer while it is on; Exit voice mode brings the text chat back.
+  const reportError = options.onError ?? defaultVoiceErrorReporter;
+  const live = options.voice === false || options.liveVoice === false ? null : createEmbedLiveVoiceController(
+    controller,
+    {
+      onBeforeStart() {
+        voice?.stopSpeaking();
+        voice?.cancelRecording();
+      },
+    },
+    browserLiveVoiceEnvironment({
+      reportError,
+      ...(options.loadLiveKit ? { loadLiveKit: async () => (await options.loadLiveKit!()) as LiveKitModuleLike } : {}),
+    }),
+  );
+  const liveUi = live
+    ? mountEmbedLiveVoiceUi({ live, root, composer, before: sendButton, viewBefore: messageList })
     : null;
 
   let lastScrolledState: EmbedControllerState | null = null;
@@ -692,17 +744,28 @@ export function mountChippEmbedPanel(
     sendButton.disabled = state.isStreaming || pending.some((a) => a.status === "uploading");
     cancelButton.style.display = state.isStreaming ? "inline-block" : "none";
     voiceUi?.render();
+
+    // While voice mode is on, the voice view stands in for the text chat.
+    const voiceMode = liveUi?.isActive() ?? false;
+    messageList.style.display = voiceMode ? "none" : "block";
+    composer.style.display = voiceMode ? "none" : "flex";
+    if (voiceMode) {
+      errorBanner.style.display = "none";
+      attachmentTray.style.display = "none";
+    }
+    liveUi?.render();
   }
 
   render();
   const unsubscribe = controller.subscribe(render);
   const unsubscribeVoice = voice?.subscribe(render);
+  const unsubscribeLive = live?.subscribe(render);
 
   if (options.autoLoadHistory !== false) {
     void controller.loadHistory();
   }
   // One probe serves both the attach button and the voice buttons.
-  if (attachmentsEnabled || voice) {
+  if (attachmentsEnabled || voice || live) {
     void controller.loadCapabilities();
   }
 
@@ -713,6 +776,9 @@ export function mountChippEmbedPanel(
       unsubscribeVoice?.();
       voice?.destroy();
       voiceUi?.destroy();
+      unsubscribeLive?.();
+      live?.destroy();
+      liveUi?.destroy();
       container.replaceChildren();
     },
   };

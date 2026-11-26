@@ -21,6 +21,11 @@ export type {
   EmbedTransport,
   EmbedTransportConfig,
   EmbedVideoStatus,
+  EmbedLiveVoiceSession,
+  EmbedLiveVoiceSessionRequest,
+  EmbedLiveVoiceTransport,
+  EmbedVoiceErrorContext,
+  EmbedVoiceErrorReporter,
   EmbedVoiceFeatures,
   EmbedVoiceTransport,
   ScopedEmbedToken,
@@ -32,7 +37,15 @@ export {
   PermanentCredentialLeakError,
 } from "./token-guard.ts";
 
-export { createHttpEmbedTransport, createHttpEmbedVoiceMethods, EmbedTransportError } from "./transport.ts";
+export {
+  createHttpEmbedLiveVoiceMethods,
+  createHttpEmbedTransport,
+  createHttpEmbedVoiceMethods,
+  EmbedLiveVoiceResponseError,
+  EmbedTransportError,
+  isAllowedLiveKitUrl,
+  parseLiveVoiceSession,
+} from "./transport.ts";
 
 export { createEmbedChatController, describeEmbedError, sanitizeCitations } from "./controller.ts";
 export type { EmbedChatController } from "./controller.ts";
@@ -114,3 +127,30 @@ export {
   CHIPP_EMBED_WIDGET_THEME_VARS,
 } from "./theme.ts";
 export type { ChippEmbedThemeVar } from "./theme.ts";
+
+// Voice mode: a live, two-way voice conversation (CHIPPD-4173).
+export {
+  assertLiveKitModule,
+  browserLiveVoiceEnvironment,
+  createEmbedLiveVoiceController,
+  defaultLoadLiveKit,
+  defaultVoiceErrorReporter,
+  LIVE_VOICE_HISTORY_RECHECK_MS,
+  LIVEKIT_CLIENT_ESM_URL,
+  LiveKitLoadError,
+  liveVoiceErrorCode,
+} from "./live-voice.ts";
+export type {
+  EmbedLiveAgentState,
+  EmbedLiveTranscriptEntry,
+  EmbedLiveVoiceController,
+  EmbedLiveVoiceControllerOptions,
+  EmbedLiveVoiceEnvironment,
+  EmbedLiveVoiceErrorCode,
+  EmbedLiveVoiceState,
+  EmbedLiveVoiceStatus,
+  LiveKitModuleLike,
+  LiveKitRoomLike,
+} from "./live-voice.ts";
+export { liveStatusText, mountEmbedLiveVoiceUi } from "./live-voice-ui.ts";
+export type { EmbedLiveVoiceUi } from "./live-voice-ui.ts";
