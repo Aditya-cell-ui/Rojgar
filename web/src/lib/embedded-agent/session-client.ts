@@ -60,26 +60,132 @@ export function notifyEmbeddedAgentSignedIn(): void {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EMBEDDED_AGENT_SIGNED_IN_EVENT));
 }
 
-// ── "both" identity mode ────────────────────────────────────────────
-// The anonymous token is kept for this tab (sessionStorage) so a sign-in
-// that reloads the page can still carry the anonymous conversation over.
-// It is the same short-lived scoped token the chat already holds in memory.
-const ANONYMOUS_TOKEN_KEY = "embedded-agent:anonymous-token";
+// ── Anonymous session reuse ─────────────────────────────────────────
+// One anonymous session per browser tab. Every anonymous session is a new
+// visitor on Chipp, and Chipp limits how many a visitor may start per hour,
+// so minting one on every page view (each page that mounts the panel or the
+// widget) used up that limit and lost the visitor's conversation. The
+// session is kept in sessionStorage (this tab only; gone when the tab
+// closes) and reused until it is about to expire or the chat runtime
+// rejects it. It is the same short-lived scoped token the chat already
+// holds in memory, never this app's project key.
+const ANONYMOUS_SESSION_KEY = "embedded-agent:anonymous-session";
+// Older pack versions kept only the token under this key. Read for a sign-in
+// upgrade, removed on the next write.
+const LEGACY_ANONYMOUS_TOKEN_KEY = "embedded-agent:anonymous-token";
+// Start a new session when the stored one has less than this left, so a chat
+// never starts on a token that lapses mid-reply.
+const ANONYMOUS_SESSION_EXPIRY_MARGIN_MS = 2 * 60 * 1000;
 
-function readAnonymousToken(): string | null {
+// Fallback when sessionStorage throws (blocked storage, some private modes):
+// the session lives as long as this page's JavaScript does. An SPA keeps it
+// across in-app navigation; a full reload starts a new one.
+let memoryAnonymousSession: EmbeddedAgentSession | null = null;
+// One mint at a time: a page with both the panel and the widget must not
+// start two visitors.
+let pendingAnonymousSession: Promise<EmbeddedAgentSession> | null = null;
+
+function isReusableSession(value: unknown): value is EmbeddedAgentSession {
+  if (!value || typeof value !== "object") return false;
+  const s = value as Record<string, unknown>;
+  if (
+    typeof s.token !== "string" || typeof s.applicationId !== "string" ||
+    typeof s.expiresAt !== "string" || typeof s.runtimeBaseUrl !== "string"
+  ) return false;
+  const expiresAtMs = Date.parse(s.expiresAt);
+  return Number.isFinite(expiresAtMs) && expiresAtMs - ANONYMOUS_SESSION_EXPIRY_MARGIN_MS > Date.now();
+}
+
+function readAnonymousSession(): EmbeddedAgentSession | null {
+  let stored: unknown = null;
   try {
-    return sessionStorage.getItem(ANONYMOUS_TOKEN_KEY);
+    const raw = sessionStorage.getItem(ANONYMOUS_SESSION_KEY);
+    stored = raw ? JSON.parse(raw) : null;
   } catch {
-    return null;
+    stored = null;
+  }
+  if (isReusableSession(stored)) return stored;
+  return isReusableSession(memoryAnonymousSession) ? memoryAnonymousSession : null;
+}
+
+function writeAnonymousSession(session: EmbeddedAgentSession | null): void {
+  memoryAnonymousSession = session;
+  try {
+    if (session) sessionStorage.setItem(ANONYMOUS_SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(ANONYMOUS_SESSION_KEY);
+    sessionStorage.removeItem(LEGACY_ANONYMOUS_TOKEN_KEY);
+  } catch {
+    // Storage blocked: the in-memory copy above still serves this page.
   }
 }
 
-function writeAnonymousToken(token: string | null): void {
+/**
+ * The tab's anonymous chat session: the stored one while it is still good,
+ * else a new one from POST /api/embedded-agent/session/anonymous.
+ */
+export async function startAnonymousEmbeddedAgentSession(): Promise<EmbeddedAgentSession> {
+  const reused = readAnonymousSession();
+  if (reused) return reused;
+  pendingAnonymousSession ??= (async () => {
+    try {
+      const session = await mintEmbeddedAgentSession("/api/embedded-agent/session/anonymous");
+      writeAnonymousSession(session);
+      return session;
+    } finally {
+      pendingAnonymousSession = null;
+    }
+  })();
+  return await pendingAnonymousSession;
+}
+
+/** Drop the tab's anonymous session, so the next start mints a new one. */
+export function forgetAnonymousEmbeddedAgentSession(): void {
+  writeAnonymousSession(null);
+}
+
+/**
+ * A fetch for the chat transport of an anonymous session. When the Chipp
+ * chat runtime answers 401 (the session expired or was revoked), it drops
+ * the stored session, starts a new one, hands it to onSession (so the
+ * transport's getToken follows it) and sends the request once more with the
+ * new token. A new anonymous session is a new visitor: the old conversation
+ * is not visible to it, so a request about an old thread can still fail
+ * after the retry. isAnonymous() lets "both" mode turn this off once the
+ * visitor signs in.
+ */
+export function createAnonymousSessionFetch(
+  onSession: (session: EmbeddedAgentSession) => void,
+  isAnonymous: () => boolean = () => true,
+): typeof fetch {
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const res = await fetch(input, init);
+    if (res.status !== 401 || !isAnonymous()) return res;
+    forgetAnonymousEmbeddedAgentSession();
+    let fresh: EmbeddedAgentSession;
+    try {
+      fresh = await startAnonymousEmbeddedAgentSession();
+    } catch {
+      return res;
+    }
+    onSession(fresh);
+    await res.body?.cancel();
+    const headers = new Headers(init?.headers);
+    headers.set("Authorization", `Bearer ${fresh.token}`);
+    return await fetch(input, { ...init, headers });
+  }) as typeof fetch;
+}
+
+// ── "both" identity mode ────────────────────────────────────────────
+// The anonymous session above also lets a sign-in that reloads the page
+// carry the anonymous conversation over (POST /session/upgrade).
+
+function readAnonymousToken(): string | null {
+  const session = readAnonymousSession();
+  if (session) return session.token;
   try {
-    if (token) sessionStorage.setItem(ANONYMOUS_TOKEN_KEY, token);
-    else sessionStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    return sessionStorage.getItem(LEGACY_ANONYMOUS_TOKEN_KEY);
   } catch {
-    // Storage blocked: an in-page sign-in still upgrades; a reload starts fresh.
+    return null;
   }
 }
 
@@ -94,7 +200,8 @@ function isSignedOut(err: unknown): boolean {
  */
 export async function upgradeAndRemintEmbeddedAgentSession(anonymousToken: string): Promise<EmbeddedAgentSession> {
   const upgraded = await upgradeEmbeddedAgentSession(anonymousToken);
-  writeAnonymousToken(null);
+  // Chipp revoked the anonymous token: never reuse it.
+  writeAnonymousSession(null);
   try {
     return await mintEmbeddedAgentSession();
   } catch {
@@ -105,7 +212,9 @@ export async function upgradeAndRemintEmbeddedAgentSession(anonymousToken: strin
 /**
  * Start a chat session in "both" mode: signed in if the visitor is, else
  * anonymous. A stored anonymous token from this tab is upgraded first, so
- * the conversation follows the visitor through a sign-in page reload.
+ * the conversation follows the visitor through a sign-in page reload. A
+ * visitor who is still signed out keeps the tab's anonymous session (and
+ * its conversation) instead of starting a new one on every page view.
  */
 export async function startEmbeddedAgentSessionForBoth(): Promise<{ session: EmbeddedAgentSession; anonymous: boolean }> {
   let signedOut = false;
@@ -115,7 +224,8 @@ export async function startEmbeddedAgentSessionForBoth(): Promise<{ session: Emb
       return { session: await upgradeAndRemintEmbeddedAgentSession(stored), anonymous: false };
     } catch (err) {
       signedOut = isSignedOut(err);
-      if (!signedOut) writeAnonymousToken(null);
+      // Not a sign-in problem: the stored token itself is bad. Drop it.
+      if (!signedOut) writeAnonymousSession(null);
     }
   }
   if (!signedOut) {
@@ -125,7 +235,5 @@ export async function startEmbeddedAgentSessionForBoth(): Promise<{ session: Emb
       if (!isSignedOut(err)) throw err;
     }
   }
-  const session = await mintEmbeddedAgentSession("/api/embedded-agent/session/anonymous");
-  writeAnonymousToken(session.token);
-  return { session, anonymous: true };
+  return { session: await startAnonymousEmbeddedAgentSession(), anonymous: true };
 }

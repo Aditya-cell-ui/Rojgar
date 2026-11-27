@@ -46,6 +46,14 @@ The install chose one identity mode (it is in the header of `router.ts`):
 | `anonymous` | `POST /session/anonymous` | Everyone, as a pseudonymous visitor. No app tools. |
 | `both` | `/session`, `/session/anonymous`, `/session/upgrade` | Signed-in users get a signed-in session; everyone else an anonymous one. |
 
+An anonymous visitor keeps ONE chat session per browser tab
+(`startAnonymousEmbeddedAgentSession` in `session-client.ts`), across every
+page that shows the panel or the widget. Never mint a new anonymous session
+per page or per mount: Chipp limits new anonymous sessions per visitor per
+hour, and each one starts the conversation over. The anonymous route also
+forwards the visitor address the Chipp edge signed (`X-Chipp-Visitor-IP`);
+keep that, and never replace it with `X-Forwarded-For`.
+
 In `both` mode, when a visitor signs in mid-conversation, the chat upgrades
 the session (`POST /api/embedded-agent/session/upgrade`). Chipp moves the
 anonymous conversation to the signed-in user and revokes the anonymous token.
