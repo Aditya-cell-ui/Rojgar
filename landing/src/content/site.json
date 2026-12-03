@@ -49,5 +49,11 @@
   "starter": true,
   "asOf": "October 2026",
   "publishedAt": "2026-10-31",
-  "updatedAt": "2026-10-31"
+  "updatedAt": "2026-10-31",
+  "agents": {
+    "mcp": {
+      "url": "/api/mcp",
+      "name": "Rojgar"
+    }
+  }
 }
